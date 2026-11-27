@@ -1,0 +1,116 @@
+import { Hono } from 'hono';
+import { serve } from '@hono/node-server';
+import mysql from 'mysql2/promise';
+import argon2 from 'argon2';
+import { randomBytes } from 'node:crypto';
+import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
+
+const app = new Hono();
+const pool = mysql.createPool({
+    host: process.env.DB_HOST,
+    port: process.env.DB_PORT,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+});
+const SESSION_DAYS = 7
+
+app.get('/health', (c) => c.json({ status: 'ok' }));
+
+app.get('/health/db', async (c) => {
+    const [rows] = await pool.query('SELECT 1 + 1 AS result');
+    return c.json(rows[0]);
+});
+
+app.post('/register', async (c) => {
+    const { email, password } = await c.req.json();
+
+    if (!email || !password || password.length < 8) {
+        return c.json({ error: 'Invalid input' }, 400);
+    }
+
+    const passwordHash = await argon2.hash(password);
+
+    try {
+        const [result] = await pool.query(
+            'INSERT INTO users (email, password_hash) VALUES (?, ?)',
+            [email, passwordHash]
+        );
+
+        return c.json({ id: result.insertId, email }, 201);
+
+    } catch (err) {
+        if (err.code === 'ER_DUP_ENTRY') {
+            return c.json({ error: 'Duplicate email adress' }, 409);
+        }
+
+        throw err;
+    }
+});
+
+app.post('/login', async (c) => {
+    const { email, password } = await c.req.json();
+
+    const [rows] = await pool.query(
+        'SELECT id, email, password_hash FROM users WHERE email = ?',
+        [email]
+    );
+
+    const user = rows[0];
+    const ok = user && (await argon2.verify(user.password_hash, password));
+
+    if (!ok) {
+        return c.json({ error: 'Invalid credentials' }, 401);
+    }
+
+    const sessionId = randomBytes(32).toString('hex');
+
+    await pool.query(
+        'INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? DAY))',
+        [sessionId, user.id, SESSION_DAYS]
+    );
+
+    setCookie(c, 'session', sessionId, {
+        httpOnly: true,
+        sameSite: 'Lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: '/',
+        maxAge: SESSION_DAYS * 24 * 60 * 60,
+    });
+
+    return c.json({ id: user.id, email: user.email });
+});
+
+app.get('/me', async (c) => {
+    const sessionId = getCookie(c, 'session');
+
+    if (!sessionId) return c.json({ error: 'Unauthorized' }, 401);
+
+    const [rows] = await pool.query(
+        `SELECT u.id, u.email
+        FROM sessions s
+        JOIN users u ON u.id = s.user_id
+        WHERE s.id = ? AND s.expires_at > NOW()`,
+        [sessionId]
+    );
+
+    if (!rows[0]) return c.json({ error: 'Unauthorized' }, 401);
+
+    return c.json(rows[0]);
+})
+
+app.post('/logout', async (c) => {
+    const sessionId = getCookie(c, 'session');
+
+    if (sessionId) {
+        await pool.query('DELETE FROM sessions WHERE id = ?', [sessionId]);
+    }
+
+    deleteCookie(c, 'session', { path: '/' });
+
+    return c.json({ ok: true });
+})
+
+serve({ fetch: app.fetch, port: 3001 }, (info) => {
+    console.log(`API running on http://localhost:${info.port}`);
+});

@@ -1,0 +1,15 @@
+{
+    "name": "api",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "node --watch --env-file=.env src/index.js",
+        "start": "node --env-file=.env src/index.js"
+    },
+    "dependencies": {
+        "@hono/node-server": "^2.1.11",
+        "argon2": "^0.45.2",
+        "hono": "^4.13.23",
+        "mysql2": "^3.24.6"
+    }
+}
