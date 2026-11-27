@@ -1,14 +1,13 @@
 import { createApp } from 'vue';
+import { router } from '@/router/index.js';
 import { createPinia } from 'pinia';
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate';
 
+import App from './App.vue';
+import './style.css';
+
 import PrimeVue from 'primevue/config';
 import Aura from '@primeuix/themes/aura';
-
-import App from './App.vue';
-import { router } from '@/router/index.js';
-
-import './style.css';
 
 const primevueOptions = {
     theme: {
