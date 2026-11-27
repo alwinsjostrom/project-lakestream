@@ -1,16 +1,28 @@
 <script setup>
 import { useAuthStore } from "@/stores/auth";
 import { useRouter } from 'vue-router';
+import { computed } from 'vue';
 
 import Button from "primevue/button";
+import Avatar from "primevue/Avatar";
 
 const auth = useAuthStore();
 const router = useRouter();
+
+const user = auth.user;
 
 const handleLogout = async () => {
     await auth.logout();
     router.push('/login');
 };
+
+const initials = computed(() => {
+    if (!user) {
+        return null;
+    }
+
+    return user.id;
+})
 </script>
 
 <template>
@@ -44,6 +56,13 @@ const handleLogout = async () => {
                 label="Log out"
                 severity="danger"
                 @click="handleLogout"
+            />
+
+            <Avatar
+                v-if="user"
+                :label="initials"
+                size="large"
+                shape="circle"
             />
         </nav>
     </header>
