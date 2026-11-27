@@ -97,7 +97,7 @@ app.get('/me', async (c) => {
     if (!rows[0]) return c.json({ error: 'Unauthorized' }, 401);
 
     return c.json(rows[0]);
-})
+});
 
 app.post('/logout', async (c) => {
     const sessionId = getCookie(c, 'session');
@@ -109,7 +109,7 @@ app.post('/logout', async (c) => {
     deleteCookie(c, 'session', { path: '/' });
 
     return c.json({ ok: true });
-})
+});
 
 serve({ fetch: app.fetch, port: 3001 }, (info) => {
     console.log(`API running on http://localhost:${info.port}`);
