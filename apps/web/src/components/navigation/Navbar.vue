@@ -11,8 +11,8 @@ const handleLogin = () => {
     auth.login();
 };
 
-const handleLogout = () => {
-    auth.logout();
+const handleLogout = async () => {
+    await auth.logout();
     router.push('/login');
 };
 </script>
