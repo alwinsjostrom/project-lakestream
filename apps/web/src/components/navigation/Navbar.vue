@@ -7,10 +7,6 @@ import Button from "primevue/button";
 const auth = useAuthStore();
 const router = useRouter();
 
-const handleLogin = () => {
-    auth.login();
-};
-
 const handleLogout = async () => {
     await auth.logout();
     router.push('/login');
@@ -48,11 +44,6 @@ const handleLogout = async () => {
                 label="Log out"
                 severity="danger"
                 @click="handleLogout"
-            />
-            <Button
-                v-else
-                label="Log in"
-                @click="handleLogin"
             />
         </nav>
     </header>
