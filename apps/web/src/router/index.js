@@ -1,9 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import { useAuthStore } from '../stores/auth';
+import { useAuthStore } from '@/stores/auth';
 
-import LoginView from '../views/Login.vue';
-import HomeView from '../views/Home.vue';
-import AboutView from '../views/About.vue';
+import LoginView from '@/views/Login.vue';
+import HomeView from '@/views/Home.vue';
+import AboutView from '@/views/About.vue';
 
 const routes = [
     {

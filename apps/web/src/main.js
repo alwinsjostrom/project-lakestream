@@ -6,7 +6,7 @@ import PrimeVue from 'primevue/config';
 import Aura from '@primeuix/themes/aura';
 
 import App from './App.vue';
-import { router } from './router/index.js';
+import { router } from '@/router/index.js';
 
 import './style.css';
 
