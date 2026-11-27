@@ -63,6 +63,8 @@ app.post('/login', async (c) => {
         return c.json({ error: 'Invalid credentials' }, 401);
     }
 
+    await pool.query('DELETE FROM sessions WHERE expires_at < NOW()')
+
     const sessionId = randomBytes(32).toString('hex');
 
     await pool.query(
