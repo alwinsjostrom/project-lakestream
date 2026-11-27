@@ -41,42 +41,52 @@ async function submit(mode) {
 <template>
     <div class="flex justify-center">
         <Card>
+            <template #title>
+                User account
+            </template>
+
             <template #content>
                 <form
-                    class="flex flex-col gap-4"
+                    class="flex flex-col gap-6"
                     @submit.prevent="submit('login')"
                 >
-                    <div class="flex gap-2">
-                        <InputText
-                            v-model="email"
-                            type="email"
-                            placeholder="E-post"
-                            autocomplete="email"
-                        />
-                        <Password
-                            v-model="password"
-                            :feedback="false"
-                            placeholder="Lösenord"
-                            autocomplete="current-password"
-                        />
-                    </div>
+                    <div class="flex flex-col items-end gap-2 mt-2">
+                        <div class="flex gap-2">
+                            <InputText
+                                v-model="email"
+                                type="email"
+                                placeholder="Email"
+                                autocomplete="email"
+                            />
+                            <Password
+                                v-model="password"
+                                :feedback="false"
+                                placeholder="Password"
+                                autocomplete="current-password"
+                            />
+                        </div>
 
-                    <p v-if="error">
-                        {{ error }}
-                    </p>
+                        <p
+                            v-if="error"
+                            class="text-sm text-red-300"
+                        >
+                            {{ error }}
+                        </p>
+                    </div>
 
                     <div class="flex justify-end gap-2">
                         <Button
-                            type="submit"
-                            label="Logga in"
-                            :loading="loading"
-                        />
-                        <Button
                             type="button"
-                            label="Registrera"
+                            label="Register"
                             severity="secondary"
+                            variant="text"
                             :disabled="loading"
                             @click="submit('register')"
+                        />
+                        <Button
+                            type="submit"
+                            label="Login"
+                            :loading="loading"
                         />
                     </div>
                 </form>
