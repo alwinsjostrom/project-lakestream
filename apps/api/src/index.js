@@ -4,6 +4,7 @@ import mysql from 'mysql2/promise';
 import argon2 from 'argon2';
 import { randomBytes } from 'node:crypto';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
+import { registerSchema, loginSchema } from './schemas.js';
 
 const app = new Hono();
 const pool = mysql.createPool({
@@ -23,12 +24,13 @@ app.get('/health/db', async (c) => {
 });
 
 app.post('/register', async (c) => {
-    const { email, password } = await c.req.json();
+    const parsed = registerSchema.safeParse(await c.req.json().catch(() => null));
 
-    if (!email || !password || password.length < 8) {
-        return c.json({ error: 'Invalid input' }, 400);
+    if (!parsed.success) {
+        return c.json({ error: 'Failed to register, invalid input' }, 400);
     }
 
+    const { email, password } = parsed.data;
     const passwordHash = await argon2.hash(password);
 
     try {
@@ -49,7 +51,13 @@ app.post('/register', async (c) => {
 });
 
 app.post('/login', async (c) => {
-    const { email, password } = await c.req.json();
+    const parsed = loginSchema.safeParse(await c.req.json().catch(() => null));
+
+    if (!parsed.success) {
+        return c.json({ error: 'Login failed, credentials did not match' }, 401);
+    }
+
+    const { email, password } = parsed.data;
 
     const [rows] = await pool.query(
         'SELECT id, email, password_hash FROM users WHERE email = ?',
@@ -60,7 +68,7 @@ app.post('/login', async (c) => {
     const ok = user && (await argon2.verify(user.password_hash, password));
 
     if (!ok) {
-        return c.json({ error: 'Invalid credentials' }, 401);
+        return c.json({ error: 'Login failed, credentials did not match' }, 401);
     }
 
     await pool.query('DELETE FROM sessions WHERE expires_at < NOW()')
