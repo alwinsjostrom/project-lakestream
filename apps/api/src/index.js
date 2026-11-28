@@ -16,6 +16,21 @@ const pool = mysql.createPool({
 });
 const SESSION_DAYS = 7
 
+async function getSessionUser(c) {
+    const sessionId = getCookie(c, 'session');
+
+    if (!sessionId) return null;
+
+    const [rows] = await pool.query(
+        `SELECT u.id, u.email, u.name, u.profile_image AS profileImage, u.role
+         FROM sessions s
+         JOIN users u ON u.id = s.user_id
+         WHERE s.id = ? AND s.expires_at > NOW()`,
+        [sessionId]
+    );
+    return rows[0] ?? null;
+}
+
 app.get('/health', (c) => c.json({ status: 'ok' }));
 
 app.get('/health/db', async (c) => {
@@ -30,20 +45,20 @@ app.post('/register', async (c) => {
         return c.json({ error: 'Failed to register, invalid input' }, 400);
     }
 
-    const { email, password } = parsed.data;
+    const { email, name, password } = parsed.data;
     const passwordHash = await argon2.hash(password);
 
     try {
         const [result] = await pool.query(
-            'INSERT INTO users (email, password_hash) VALUES (?, ?)',
-            [email, passwordHash]
+            'INSERT INTO users (email, name, password_hash) VALUES (?, ?, ?)',
+            [email, name, passwordHash]
         );
 
-        return c.json({ id: result.insertId, email }, 201);
+        return c.json({ id: result.insertId, email, name }, 201);
 
     } catch (err) {
         if (err.code === 'ER_DUP_ENTRY') {
-            return c.json({ error: 'Duplicate email adress' }, 409);
+            return c.json({ error: 'Account already exists' }, 409);
         }
 
         throw err;
@@ -60,7 +75,7 @@ app.post('/login', async (c) => {
     const { email, password } = parsed.data;
 
     const [rows] = await pool.query(
-        'SELECT id, email, password_hash FROM users WHERE email = ?',
+        'SELECT id, email, name, profile_image, role, password_hash FROM users WHERE email = ?',
         [email]
     );
 
@@ -88,25 +103,21 @@ app.post('/login', async (c) => {
         maxAge: SESSION_DAYS * 24 * 60 * 60,
     });
 
-    return c.json({ id: user.id, email: user.email });
+    return c.json({
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        profileImage: user.profile_image,
+        role: user.role,
+    });
 });
 
 app.get('/me', async (c) => {
-    const sessionId = getCookie(c, 'session');
+    const user = await getSessionUser(c);
 
-    if (!sessionId) return c.json({ error: 'Unauthorized' }, 401);
+    if (!user) return c.json({ error: 'Unauthorized' }, 401);
 
-    const [rows] = await pool.query(
-        `SELECT u.id, u.email
-        FROM sessions s
-        JOIN users u ON u.id = s.user_id
-        WHERE s.id = ? AND s.expires_at > NOW()`,
-        [sessionId]
-    );
-
-    if (!rows[0]) return c.json({ error: 'Unauthorized' }, 401);
-
-    return c.json(rows[0]);
+    return c.json(user);
 });
 
 app.post('/logout', async (c) => {
@@ -119,6 +130,18 @@ app.post('/logout', async (c) => {
     deleteCookie(c, 'session', { path: '/' });
 
     return c.json({ ok: true });
+});
+
+app.get('/admin/users', async (c) => {
+    const user = await getSessionUser(c);
+
+    if (!user) return c.json({ error: 'Unauthorized' }, 401);
+
+    if (user.role !== 'superadmin') return c.json({ error: 'No permission' }, 403);
+
+    const [rows] = await pool.query('SELECT id, email, name, role FROM users');
+
+    return c.json(rows);
 });
 
 serve({ fetch: app.fetch, port: 3001 }, (info) => {
