@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+
 import Card from 'primevue/card';
 import InputText from 'primevue/inputtext';
 import Password from 'primevue/password';
@@ -15,18 +16,12 @@ const password = ref('');
 const error = ref('');
 const loading = ref(false);
 
-async function submit(mode) {
+async function submit() {
     error.value = '';
     loading.value = true;
 
     try {
-        if (mode === 'register') {
-            await auth.register(email.value, password.value);
-
-        } else {
-            await auth.login(email.value, password.value);
-        }
-
+        await auth.login(email.value, password.value);
         router.push('/');
 
     } catch (err) {
@@ -42,7 +37,7 @@ async function submit(mode) {
     <div class="flex justify-center">
         <Card>
             <template #title>
-                User account
+                Sign in user
             </template>
 
             <template #content>
@@ -51,18 +46,20 @@ async function submit(mode) {
                     @submit.prevent="submit('login')"
                 >
                     <div class="flex flex-col items-end gap-2 mt-2">
-                        <div class="flex gap-2">
+                        <div class="w-128 flex flex-col gap-2">
                             <InputText
                                 v-model="email"
                                 type="email"
                                 placeholder="Email"
                                 autocomplete="email"
+                                fluid
                             />
                             <Password
                                 v-model="password"
                                 :feedback="false"
                                 placeholder="Password"
                                 autocomplete="current-password"
+                                fluid
                             />
                         </div>
 
@@ -74,18 +71,18 @@ async function submit(mode) {
                         </p>
                     </div>
 
-                    <div class="flex justify-end gap-2">
-                        <Button
-                            type="button"
-                            label="Register"
-                            severity="secondary"
-                            variant="text"
-                            :disabled="loading"
-                            @click="submit('register')"
-                        />
+                    <div class="flex justify-between gap-2">
+                        <RouterLink to="/register">
+                            <Button
+                                type="button"
+                                label="No account yet?"
+                                severity="secondary"
+                                variant="text"
+                            />
+                        </RouterLink>
                         <Button
                             type="submit"
-                            label="Login"
+                            label="Sign in"
                             :loading="loading"
                         />
                     </div>

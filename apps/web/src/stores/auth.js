@@ -17,6 +17,7 @@ async function request(path, options = {}) {
 export const useAuthStore = defineStore('auth', () => {
     const user = ref(null);
     const isAuthenticated = computed(() => user.value !== null);
+    const isSuperadmin = computed(() => user.value?.role === 'superadmin');
 
     async function fetchUser() {
         try {
@@ -34,10 +35,10 @@ export const useAuthStore = defineStore('auth', () => {
         });
     }
 
-    async function register(email, password) {
+    async function register(email, name, password) {
         await request('/register', {
             method: 'POST',
-            body: JSON.stringify({ email, password }),
+            body: JSON.stringify({ email, name, password }),
         });
         await login(email, password);
     }
@@ -47,5 +48,5 @@ export const useAuthStore = defineStore('auth', () => {
         user.value = null;
     }
 
-    return { user, isAuthenticated, fetchUser, login, register, logout };
+    return { user, isAuthenticated, isSuperadmin, fetchUser, login, register, logout };
 });
