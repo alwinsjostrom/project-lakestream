@@ -1,14 +1,19 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 
+import HomeView from '@/views/Home.vue';
 import LoginView from '@/views/Login.vue';
 import RegisterView from '@/views/Register.vue';
-import HomeView from '@/views/Home.vue';
-import AboutView from '@/views/About.vue';
+
+import ProfileView from '@/views/Profile.vue';
 
 import AdminUsersView from '@/views/admin/Users.vue';
 
 const routes = [
+    {
+        path: '/',
+        component: HomeView,
+    },
     {
         path: '/login',
         component: LoginView,
@@ -18,12 +23,9 @@ const routes = [
         component: RegisterView,
     },
     {
-        path: '/',
-        component: HomeView,
-    },
-    {
-        path: '/about',
-        component: AboutView,
+        path: '/user/:id/profile',
+        component: ProfileView,
+        props: true,
         meta: { requiresAuth: true },
     },
     {

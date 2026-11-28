@@ -23,8 +23,16 @@ const toggle = (event) => {
 
 const menuItems = ref([
     {
-        label: user?.name ?? '',
-        items: [],
+        label: user.name,
+        items: [
+            {
+                label: 'Go to profile',
+                icon: '',
+                command: () => {
+                    router.push(`/user/${user.id}/profile`);
+                },
+            },
+        ],
     },
 ]);
 

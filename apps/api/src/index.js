@@ -144,6 +144,35 @@ app.get('/admin/users', async (c) => {
     return c.json(rows);
 });
 
+app.get('/users/:id', async (c) => {
+    const viewer = await getSessionUser(c);
+
+    if (!viewer) return c.json({ error: 'Unauthorized' }, 401);
+
+    const id = Number(c.req.param('id'));
+
+    if (!Number.isInteger(id)) return c.json({ error: 'Invalid id' }, 400);
+
+    const [rows] = await pool.query(
+        `SELECT id, name, email, profile_image AS profileImage, role, created_at AS createdAt
+         FROM users WHERE id = ?`,
+        [id]
+    );
+
+    const user = rows[0];
+
+    if (!user) return c.json({ error: 'User not found' }, 404);
+
+    const canSeePrivate = viewer.id === user.id || viewer.role === 'superadmin';
+
+    if (!canSeePrivate) {
+        delete user.email;
+        delete user.role;
+    }
+
+    return c.json(user);
+});
+
 serve({ fetch: app.fetch, port: 3001 }, (info) => {
     console.log(`API running on http://localhost:${info.port}`);
 });
