@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue';
+import { request } from '@/api.js';
 
 import Card from 'primevue/card';
 import DataTable from 'primevue/datatable';
@@ -11,12 +12,7 @@ const loading = ref(true);
 
 onMounted(async () => {
     try {
-        const res = await fetch('/api/admin/users');
-        const data = await res.json().catch(() => null);
-
-        if (!res.ok) throw new Error(data?.error ?? 'Something went wrong');
-
-        users.value = data;
+        users.value = await request('/admin/users');
 
     } catch (err) {
         error.value = err.message;
