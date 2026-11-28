@@ -16,13 +16,7 @@ const handleLogout = async () => {
     router.push('/login');
 };
 
-const initials = computed(() => {
-    if (!user) {
-        return null;
-    }
-
-    return user.id;
-})
+const initials = computed(() => auth.user?.name?.charAt(0).toUpperCase() ?? '');
 </script>
 
 <template>
