@@ -3,6 +3,8 @@ import { useAuthStore } from "@/stores/auth";
 import { useRouter } from 'vue-router';
 import { computed } from 'vue';
 
+import AdminMenu from './AdminMenu.vue';
+
 import Button from "primevue/button";
 import Avatar from "primevue/Avatar";
 
@@ -44,6 +46,8 @@ const initials = computed(() => auth.user?.name?.charAt(0).toUpperCase() ?? '');
                     :disabled="!auth.isAuthenticated"
                 />
             </RouterLink>
+
+            <AdminMenu v-if="auth.isSuperadmin" />
 
             <Button
                 v-if="auth.isAuthenticated"
