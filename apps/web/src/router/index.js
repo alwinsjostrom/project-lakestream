@@ -6,6 +6,7 @@ import LoginView from '@/views/Login.vue';
 import RegisterView from '@/views/Register.vue';
 
 import ProfileView from '@/views/Profile.vue';
+import SettingsView from '@/views/Settings.vue';
 
 import AdminUsersView from '@/views/admin/Users.vue';
 
@@ -27,6 +28,12 @@ const routes = [
         component: ProfileView,
         props: true,
         meta: { requiresAuth: true },
+    },
+    {
+        path: '/user/:id/settings',
+        component: SettingsView,
+        props: true,
+        meta: { requiresAuth: true, requiresSelfOrSuperadmin: true },
     },
     {
         path: '/admin/users',
@@ -56,6 +63,14 @@ router.beforeEach((to) => {
 
     if (to.meta.requiresSuperadmin && !auth.isSuperadmin) {
         return '/';
+    }
+
+    if (to.meta.requiresSelfOrSuperadmin) {
+        const isSelf = Number(to.params.id) === auth.user.id;
+
+        if (!isSelf && !auth.isSuperadmin) {
+            return `/user/${to.params.id}/profile`;
+        }
     }
 
     if (guestOnly.includes(to.path) && auth.isAuthenticated) {

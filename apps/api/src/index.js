@@ -4,7 +4,7 @@ import mysql from 'mysql2/promise';
 import argon2 from 'argon2';
 import { randomBytes } from 'node:crypto';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
-import { registerSchema, loginSchema } from './schemas.js';
+import { registerSchema, loginSchema, updateUserSchema } from './schemas.js';
 
 const app = new Hono();
 const pool = mysql.createPool({
@@ -171,6 +171,37 @@ app.get('/users/:id', async (c) => {
     }
 
     return c.json(user);
+});
+
+app.patch('/users/:id', async (c) => {
+    const viewer = await getSessionUser(c);
+
+    if (!viewer) return c.json({ error: 'Unauthorized' }, 401);
+
+    const id = Number(c.req.param('id'));
+
+    if (!Number.isInteger(id)) return c.json({ error: 'Invalid id' }, 400);
+
+    if (viewer.id !== id && viewer.role !== 'superadmin') {
+        return c.json({ error: 'No permission' }, 403);
+    }
+
+    const parsed = updateUserSchema.safeParse(await c.req.json().catch(() => null));
+
+    if (!parsed.success) {
+        return c.json({ error: 'Invalid name' }, 400);
+    }
+
+    const [result] = await pool.query('UPDATE users SET name = ? WHERE id = ?', [
+        parsed.data.name,
+        id,
+    ]);
+
+    if (result.affectedRows === 0) {
+        return c.json({ error: 'User not found' }, 404);
+    }
+
+    return c.json({ id, name: parsed.data.name });
 });
 
 serve({ fetch: app.fetch, port: 3001 }, (info) => {

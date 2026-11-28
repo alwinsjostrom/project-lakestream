@@ -1,10 +1,16 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
+import { useAuthStore } from '@/stores/auth';
 import { request } from '@/api.js';
 
 import Avatar from 'primevue/avatar';
+import Button from 'primevue/button';
 
 const props = defineProps({ id: String });
+
+const auth = useAuthStore();
+const user = auth.user;
+const isSuperadmin = auth.isSuperadmin;
 
 const profile = ref(null);
 const error = ref('');
@@ -28,6 +34,7 @@ async function load() {
 
 watch(() => props.id, load, { immediate: true });
 
+const canEdit = computed(() => user.id === profile.value?.id);
 const initials = computed(() => profile.value?.name?.charAt(0).toUpperCase() ?? '');
 </script>
 
@@ -44,7 +51,24 @@ const initials = computed(() => profile.value?.name?.charAt(0).toUpperCase() ?? 
             />
 
             <div class="flex flex-col items-center">
-                <h2>{{ profile.name }}</h2>
+                <div class="flex items-center gap-2">
+                    <h2>{{ profile.name }}</h2>
+
+                    <RouterLink
+                        v-if="canEdit"
+                        :to="`/user/${profile.id}/settings`"
+                    >
+                        <Button
+                            size="small"
+                            severity="secondary"
+                            rounded
+                        >
+                            <template #icon>
+                                <i class="fa-solid fa-gear"></i>
+                            </template>
+                        </Button>
+                    </RouterLink>
+                </div>
 
                 <p v-if="profile.email">
                     {{ profile.email }}
