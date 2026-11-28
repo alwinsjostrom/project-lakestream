@@ -12,7 +12,7 @@ const route = useRoute();
 </script>
 
 <template>
-    <header class="flex justify-between items-center px-6 py-4 border-b border-divider-secondary">
+    <header class="flex justify-between items-center px-6 py-3 border-b border-divider-secondary">
         <RouterLink to="/">
             <img
                 src="/icon.svg"
