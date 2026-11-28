@@ -1,24 +1,14 @@
 <script setup>
 import { useAuthStore } from "@/stores/auth";
-import { useRouter } from 'vue-router';
-import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 
 import AdminMenu from './AdminMenu.vue';
+import ProfileMenu from './ProfileMenu.vue';
 
 import Button from "primevue/button";
-import Avatar from "primevue/Avatar";
 
 const auth = useAuthStore();
-const router = useRouter();
-
-const user = auth.user;
-
-const handleLogout = async () => {
-    await auth.logout();
-    router.push('/login');
-};
-
-const initials = computed(() => auth.user?.name?.charAt(0).toUpperCase() ?? '');
+const route = useRoute();
 </script>
 
 <template>
@@ -30,38 +20,37 @@ const initials = computed(() => auth.user?.name?.charAt(0).toUpperCase() ?? '');
             >
         </RouterLink>
         
-        <nav class="flex items-center gap-2">
-            <RouterLink to="/">
+        <nav class="flex items-center gap-6">
+            <div class="flex items-center gap-2">
+                <RouterLink to="/">
+                    <Button
+                        label="Home"
+                        severity="secondary"
+                        variant="text"
+                    />
+                </RouterLink>
+
+                <RouterLink to="/about">
+                    <Button
+                        label="About"
+                        severity="secondary"
+                        variant="text"
+                        :disabled="!auth.isAuthenticated"
+                    />
+                </RouterLink>
+
+                <AdminMenu v-if="auth.isSuperadmin" />
+            </div>
+
+            <ProfileMenu v-if="auth.isAuthenticated" />
+            <RouterLink
+                v-else-if="route.path !== '/login'"
+                to="/login"
+            >
                 <Button
-                    label="Home"
-                    severity="secondary"
-                    :disabled="!auth.isAuthenticated"
+                    label="Sign in"
                 />
             </RouterLink>
-
-            <RouterLink to="/about">
-                <Button
-                    label="About"
-                    severity="secondary"
-                    :disabled="!auth.isAuthenticated"
-                />
-            </RouterLink>
-
-            <AdminMenu v-if="auth.isSuperadmin" />
-
-            <Button
-                v-if="auth.isAuthenticated"
-                label="Log out"
-                severity="danger"
-                @click="handleLogout"
-            />
-
-            <Avatar
-                v-if="user"
-                :label="initials"
-                size="large"
-                shape="circle"
-            />
         </nav>
     </header>
 </template>

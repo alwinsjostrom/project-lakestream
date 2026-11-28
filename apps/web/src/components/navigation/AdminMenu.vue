@@ -31,6 +31,8 @@ const menuItems = ref([
         aria-haspopup="true"
         aria-controls="admin_menu"
         @click="toggle"
+        @keydown.enter.prevent="toggle"
+        @keydown.space.prevent="toggle"
     >
         <template #icon>
             <i class="fa-solid fa-user-shield"></i>

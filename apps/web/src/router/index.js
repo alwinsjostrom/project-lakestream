@@ -20,7 +20,6 @@ const routes = [
     {
         path: '/',
         component: HomeView,
-        meta: { requiresAuth: true },
     },
     {
         path: '/about',
