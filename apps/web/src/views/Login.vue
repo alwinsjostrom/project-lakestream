@@ -35,7 +35,7 @@ async function submit() {
 
 <template>
     <div class="flex justify-center">
-        <Card>
+        <Card class="max-w-full">
             <template #title>
                 Sign in user
             </template>
@@ -46,7 +46,7 @@ async function submit() {
                     @submit.prevent="submit('login')"
                 >
                     <div class="flex flex-col items-end gap-2 mt-2">
-                        <div class="w-128 flex flex-col gap-2">
+                        <div class="w-128 max-w-full flex flex-col gap-2">
                             <InputText
                                 v-model="email"
                                 type="email"
