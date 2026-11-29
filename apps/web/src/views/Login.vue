@@ -63,7 +63,7 @@ async function submit() {
                     novalidate
                     @submit.prevent="submit"
                 >
-                    <div class="flex flex-col items-end gap-2 mt-2">
+                    <div class="flex flex-col gap-1 mt-2">
                         <div class="w-128 max-w-full flex flex-col gap-2">
                             <div class="flex flex-col gap-1">
                                 <InputText
@@ -101,12 +101,12 @@ async function submit() {
                             </div>
                         </div>
 
-                        <p
+                        <small
                             v-if="error"
-                            class="text-sm text-red-300"
+                            class="text-red-300"
                         >
                             {{ error }}
-                        </p>
+                        </small>
                     </div>
 
                     <div class="flex justify-between gap-2">

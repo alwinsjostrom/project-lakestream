@@ -119,12 +119,12 @@ async function submit() {
                             </div>
                         </div>
 
-                        <p
+                        <small
                             v-if="error"
-                            class="text-sm text-red-300"
+                            class="text-red-300"
                         >
                             {{ error }}
-                        </p>
+                        </small>
                     </div>
 
                     <div class="flex justify-between gap-2">

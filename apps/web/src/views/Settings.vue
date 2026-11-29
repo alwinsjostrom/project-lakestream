@@ -84,37 +84,35 @@ async function save() {
                     novalidate
                     @submit.prevent="save"
                 >
-                    <div class="w-128 max-w-full flex flex-col items-end gap-2">
-                        <div class="w-full flex flex-col gap-1">
-                            <InputText
-                                v-model="name"
-                                placeholder="Name"
-                                autocomplete="name"
-                                :invalid="!!errors.name"
-                                fluid
-                            />
+                    <div class="w-128 max-w-full flex flex-col gap-1">
+                        <InputText
+                            v-model="name"
+                            placeholder="Name"
+                            autocomplete="name"
+                            :invalid="!!errors.name"
+                            fluid
+                        />
 
-                            <small
-                                v-if="errors.name"
-                                class="text-red-300"
-                            >
-                                {{ errors.name }}
-                            </small>
-                        </div>
+                        <small
+                            v-if="errors.name"
+                            class="text-red-300"
+                        >
+                            {{ errors.name }}
+                        </small>
 
-                        <p
+                        <small
                             v-if="error"
-                            class="text-sm text-red-300"
+                            class="text-red-300"
                         >
                             {{ error }}
-                        </p>
+                        </small>
 
-                        <p
+                        <small
                             v-if="saved"
-                            class="text-sm text-green-300"
+                            class="text-green-300"
                         >
                             Saved
-                        </p>
+                        </small>
                     </div>
 
                     <Button
