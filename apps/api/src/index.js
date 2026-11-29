@@ -5,6 +5,8 @@ import argon2 from 'argon2';
 import { randomBytes } from 'node:crypto';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { registerSchema, loginSchema, updateUserSchema } from '@repo/validation';
+import { getConnInfo } from '@hono/node-server/conninfo';
+import { getRetryAfterSeconds, recordFailure, clearFailures } from './loginLimiter.js';
 
 const app = new Hono();
 const pool = mysql.createPool({
@@ -69,10 +71,20 @@ app.post('/login', async (c) => {
     const parsed = loginSchema.safeParse(await c.req.json().catch(() => null));
 
     if (!parsed.success) {
-        return c.json({ error: 'Login failed, credentials did not match' }, 401);
+        return c.json({ error: 'Invalid credentials' }, 401);
     }
 
     const { email, password } = parsed.data;
+
+    // Check the limit BEFORE the expensive password check
+    const ip = getConnInfo(c).remote.address ?? 'unknown';
+    const limitKey = `${ip}:${email}`;
+    const retryAfter = getRetryAfterSeconds(limitKey);
+
+    if (retryAfter > 0) {
+        c.header('Retry-After', String(retryAfter));
+        return c.json({ error: 'Too many login attempts, try again later' }, 429);
+    }
 
     const [rows] = await pool.query(
         'SELECT id, email, name, profile_image, role, password_hash FROM users WHERE email = ?',
@@ -83,10 +95,13 @@ app.post('/login', async (c) => {
     const ok = user && (await argon2.verify(user.password_hash, password));
 
     if (!ok) {
-        return c.json({ error: 'Login failed, credentials did not match' }, 401);
+        recordFailure(limitKey);
+        return c.json({ error: 'Invalid credentials' }, 401);
     }
 
-    await pool.query('DELETE FROM sessions WHERE expires_at < NOW()')
+    clearFailures(limitKey);
+
+    await pool.query('DELETE FROM sessions WHERE expires_at < NOW()');
 
     const sessionId = randomBytes(32).toString('hex');
 
