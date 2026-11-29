@@ -4,7 +4,7 @@ import mysql from 'mysql2/promise';
 import argon2 from 'argon2';
 import { randomBytes } from 'node:crypto';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
-import { registerSchema, loginSchema, updateUserSchema } from './schemas.js';
+import { registerSchema, loginSchema, updateUserSchema } from '@repo/validation';
 
 const app = new Hono();
 const pool = mysql.createPool({

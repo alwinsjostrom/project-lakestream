@@ -23,6 +23,9 @@ importers:
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.23)
+      '@repo/validation':
+        specifier: workspace:^
+        version: link:../../packages/validation
       argon2:
         specifier: ^0.45.2
         version: 0.45.2
@@ -32,9 +35,6 @@ importers:
       mysql2:
         specifier: ^3.24.6
         version: 3.24.6(@types/node@22.15.3)
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
 
   apps/docs:
     dependencies:
@@ -81,6 +81,9 @@ importers:
       '@repo/ui':
         specifier: workspace:^
         version: link:../../packages/ui
+      '@repo/validation':
+        specifier: workspace:^
+        version: link:../../packages/validation
       pinia:
         specifier: ^3.0.4
         version: 3.0.4(typescript@5.9.2)(vue@3.5.27(typescript@5.9.2))
@@ -165,6 +168,12 @@ importers:
       vue:
         specifier: ^3.5.24
         version: 3.5.27(typescript@5.9.2)
+
+  packages/validation:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
 packages:
 

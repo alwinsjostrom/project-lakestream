@@ -8,9 +8,9 @@
     },
     "dependencies": {
         "@hono/node-server": "^2.1.11",
+        "@repo/validation": "workspace:^",
         "argon2": "^0.45.2",
         "hono": "^4.13.23",
-        "mysql2": "^3.24.6",
-        "zod": "^4.6.7"
+        "mysql2": "^3.24.6"
     }
 }

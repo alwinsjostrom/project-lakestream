@@ -11,6 +11,7 @@
   "dependencies": {
     "@primeuix/themes": "^2.0.3",
     "@repo/ui": "workspace:^",
+    "@repo/validation": "workspace:^",
     "pinia": "^3.0.4",
     "pinia-plugin-persistedstate": "^4.7.1",
     "primevue": "^4.5.4",

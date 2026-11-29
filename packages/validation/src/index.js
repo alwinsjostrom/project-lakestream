@@ -14,3 +14,16 @@ export const loginSchema = z.object({
 export const updateUserSchema = z.object({
     name: z.string().trim().min(1).max(100),
 });
+
+// Converts a Zod error into { field: first message }, e.g. { email: 'Invalid email address' }
+export function fieldErrors(error) {
+    const result = {};
+
+    for (const issue of error.issues) {
+        const key = issue.path[0] ?? 'form';
+
+        if (!result[key]) result[key] = issue.message;
+    }
+
+    return result;
+}
