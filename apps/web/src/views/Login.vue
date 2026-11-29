@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
+import { loginSchema, fieldErrors } from '@repo/validation';
 import { useAuthStore } from '@/stores/auth';
 
 import Card from 'primevue/card';
@@ -13,15 +14,31 @@ const router = useRouter();
 
 const email = ref('');
 const password = ref('');
+const errors = ref({});
 const error = ref('');
 const loading = ref(false);
 
 async function submit() {
     error.value = '';
+    errors.value = {};
+
+    // Validate on the client first for instant feedback
+    const parsed = loginSchema.safeParse({
+        email: email.value,
+        password: password.value,
+    });
+
+    if (!parsed.success) {
+        errors.value = fieldErrors(parsed.error);
+        return;
+    }
+
     loading.value = true;
 
     try {
-        await auth.login(email.value, password.value);
+        // Use the normalized values (trimmed, lowercased email)
+        await auth.login(parsed.data.email, parsed.data.password);
+
         router.push('/');
 
     } catch (err) {
@@ -43,24 +60,45 @@ async function submit() {
             <template #content>
                 <form
                     class="flex flex-col gap-6"
-                    @submit.prevent="submit('login')"
+                    novalidate
+                    @submit.prevent="submit"
                 >
                     <div class="flex flex-col items-end gap-2 mt-2">
                         <div class="w-128 max-w-full flex flex-col gap-2">
-                            <InputText
-                                v-model="email"
-                                type="email"
-                                placeholder="Email"
-                                autocomplete="email"
-                                fluid
-                            />
-                            <Password
-                                v-model="password"
-                                :feedback="false"
-                                placeholder="Password"
-                                autocomplete="current-password"
-                                fluid
-                            />
+                            <div class="flex flex-col gap-1">
+                                <InputText
+                                    v-model="email"
+                                    placeholder="Email"
+                                    autocomplete="email"
+                                    :invalid="!!errors.email"
+                                    fluid
+                                />
+
+                                <small
+                                    v-if="errors.email"
+                                    class="text-red-300"
+                                >
+                                    {{ errors.email }}
+                                </small>
+                            </div>
+
+                            <div class="flex flex-col gap-1">
+                                <Password
+                                    v-model="password"
+                                    :feedback="false"
+                                    placeholder="Password"
+                                    autocomplete="current-password"
+                                    :invalid="!!errors.password"
+                                    fluid
+                                />
+
+                                <small
+                                    v-if="errors.password"
+                                    class="text-red-300"
+                                >
+                                    {{ errors.password }}
+                                </small>
+                            </div>
                         </div>
 
                         <p
@@ -80,6 +118,7 @@ async function submit() {
                                 variant="text"
                             />
                         </RouterLink>
+
                         <Button
                             type="submit"
                             label="Sign in"
