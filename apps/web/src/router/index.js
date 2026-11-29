@@ -4,6 +4,7 @@ import { useAuthStore } from '@/stores/auth';
 import HomeView from '@/views/Home.vue';
 import LoginView from '@/views/Login.vue';
 import RegisterView from '@/views/Register.vue';
+import AboutView from '@/views/About.vue';
 
 import ProfileView from '@/views/Profile.vue';
 import SettingsView from '@/views/Settings.vue';
@@ -22,6 +23,10 @@ const routes = [
     {
         path: '/register',
         component: RegisterView,
+    },
+    {
+        path: '/about',
+        component: AboutView,
     },
     {
         path: '/user/:id/profile',
